@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Tara Sweets"
+version = "1.0.0"
+id = "artifacts/tara-sweets"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23813
+
+[services.development]
+run = "pnpm --filter @workspace/tara-sweets run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/tara-sweets", "run", "build" ]
+publicDir = "artifacts/tara-sweets/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23813"
+BASE_PATH = "/"

@@ -1,0 +1,143 @@
+import nodemailer from "nodemailer";
+import { logger } from "./logger";
+
+const BUSINESS_EMAIL = "tarasweets1993@gmail.com";
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_PASS,
+  },
+});
+
+export interface OrderEmailData {
+  orderId: string;
+  customerName: string;
+  customerPhone: string;
+  customerAddress: string;
+  items: Array<{ sweetName: string; quantity: number; price: number }>;
+  totalPrice: number;
+}
+
+function buildOrderHtml(data: OrderEmailData): string {
+  const itemRows = data.items
+    .map(
+      (item) =>
+        `<tr>
+          <td style="padding:8px 12px;border-bottom:1px solid #e5d5b5;">${item.sweetName}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e5d5b5;text-align:center;">${item.quantity}</td>
+          <td style="padding:8px 12px;border-bottom:1px solid #e5d5b5;text-align:right;">₹${(item.price * item.quantity).toFixed(2)}</td>
+        </tr>`
+    )
+    .join("");
+
+  return `
+    <div style="font-family:Georgia,serif;max-width:600px;margin:0 auto;background:#fdf8f0;border:1px solid #d4a84b;border-radius:8px;overflow:hidden;">
+      <div style="background:#8b4513;padding:24px;text-align:center;">
+        <h1 style="color:#fdf8f0;margin:0;font-size:28px;letter-spacing:2px;">Tara Sweets</h1>
+        <p style="color:#d4a84b;margin:4px 0 0;font-size:13px;letter-spacing:1px;">Est. 1993 — Authentic Indian Sweets</p>
+      </div>
+      <div style="padding:32px;">
+        <h2 style="color:#8b4513;font-size:20px;margin-top:0;">Order Confirmed!</h2>
+        <p style="color:#5a3a1a;">Dear ${data.customerName},</p>
+        <p style="color:#5a3a1a;">Thank you for your order. We are preparing your sweets with love and care.</p>
+        <div style="background:#fff8ec;border:1px solid #e5d5b5;border-radius:6px;padding:16px;margin:20px 0;">
+          <p style="margin:0;color:#8b4513;font-weight:bold;">Order ID: ${data.orderId}</p>
+          <p style="margin:4px 0 0;color:#6b4226;font-size:13px;">Delivery to: ${data.customerAddress}</p>
+          <p style="margin:4px 0 0;color:#6b4226;font-size:13px;">Phone: ${data.customerPhone}</p>
+        </div>
+        <table style="width:100%;border-collapse:collapse;">
+          <thead>
+            <tr style="background:#8b4513;color:#fdf8f0;">
+              <th style="padding:10px 12px;text-align:left;">Item</th>
+              <th style="padding:10px 12px;text-align:center;">Qty</th>
+              <th style="padding:10px 12px;text-align:right;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>${itemRows}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="2" style="padding:12px;font-weight:bold;color:#8b4513;">Total</td>
+              <td style="padding:12px;font-weight:bold;color:#8b4513;text-align:right;">₹${data.totalPrice.toFixed(2)}</td>
+            </tr>
+          </tfoot>
+        </table>
+        <p style="color:#5a3a1a;margin-top:20px;">We will notify you when your order is out for delivery.</p>
+        <p style="color:#5a3a1a;">With sweetness,<br/><strong>The Tara Sweets Team</strong></p>
+      </div>
+      <div style="background:#8b4513;padding:12px;text-align:center;">
+        <p style="color:#d4a84b;margin:0;font-size:12px;">tarasweets1993@gmail.com</p>
+      </div>
+    </div>
+  `;
+}
+
+export async function sendOrderConfirmationEmail(data: OrderEmailData): Promise<void> {
+  const html = buildOrderHtml(data);
+
+  // Send to customer
+  if (data.customerPhone.includes("@") || process.env.EMAIL_USER) {
+    try {
+      await transporter.sendMail({
+        from: `"Tara Sweets" <${process.env.EMAIL_USER}>`,
+        to: process.env.EMAIL_USER, // Fallback — customer email not collected in spec
+        subject: `Order Confirmed - Tara Sweets`,
+        html,
+      });
+    } catch (err) {
+      logger.warn({ err }, "Failed to send customer email");
+    }
+  }
+
+  // Send copy to business
+  try {
+    await transporter.sendMail({
+      from: `"Tara Sweets Orders" <${process.env.EMAIL_USER}>`,
+      to: BUSINESS_EMAIL,
+      subject: `New Order ${data.orderId} — ₹${data.totalPrice.toFixed(2)}`,
+      html,
+    });
+  } catch (err) {
+    logger.warn({ err }, "Failed to send business copy email");
+  }
+}
+
+export async function sendContactEmail(name: string, email: string, message: string): Promise<void> {
+  // Forward to business
+  try {
+    await transporter.sendMail({
+      from: `"Tara Sweets Contact" <${process.env.EMAIL_USER}>`,
+      to: BUSINESS_EMAIL,
+      subject: `Contact Form Message from ${name}`,
+      html: `
+        <div style="font-family:Georgia,serif;max-width:500px;">
+          <h2 style="color:#8b4513;">New Contact Message</h2>
+          <p><strong>Name:</strong> ${name}</p>
+          <p><strong>Email:</strong> ${email}</p>
+          <p><strong>Message:</strong><br/>${message.replace(/\n/g, "<br/>")}</p>
+        </div>
+      `,
+    });
+  } catch (err) {
+    logger.warn({ err }, "Failed to send contact email to business");
+  }
+
+  // Auto-reply to customer
+  try {
+    await transporter.sendMail({
+      from: `"Tara Sweets" <${process.env.EMAIL_USER}>`,
+      to: email,
+      subject: "Thank you for contacting Tara Sweets",
+      html: `
+        <div style="font-family:Georgia,serif;max-width:500px;background:#fdf8f0;padding:24px;border:1px solid #d4a84b;border-radius:8px;">
+          <h2 style="color:#8b4513;">Thank You, ${name}!</h2>
+          <p style="color:#5a3a1a;">Thank you for contacting Tara Sweets. We will get back to you soon.</p>
+          <p style="color:#5a3a1a;">With warmth,<br/><strong>The Tara Sweets Team</strong></p>
+        </div>
+      `,
+    });
+  } catch (err) {
+    logger.warn({ err }, "Failed to send auto-reply email");
+  }
+}

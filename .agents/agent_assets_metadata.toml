@@ -1,0 +1,44 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "fJrrUmd_-dQttMnG1HHUW"
+uri = "file://attached_assets/hero-bg.png"
+type = "image"
+title = "Hero background with Indian sweets"
+
+[[generated]]
+id = "WhSV2YGsDQERJe1GbRAGO"
+uri = "file://attached_assets/kaju-katli.png"
+type = "image"
+title = "Kaju Katli sweet product image"
+
+[[generated]]
+id = "NXvWPBMFOhk-DibCv8tiz"
+uri = "file://attached_assets/motichoor-laddu.png"
+type = "image"
+title = "Motichoor Laddu sweet product image"
+
+[[generated]]
+id = "jGlXVsChi4O2zqQVcMh5S"
+uri = "file://attached_assets/gulab-jamun.png"
+type = "image"
+title = "Gulab Jamun sweet product image"
+
+[[generated]]
+id = "R1nM05Kdvk1t0BKufjXrT"
+uri = "file://attached_assets/peda.png"
+type = "image"
+title = "Peda sweet product image"
+
+[[generated]]
+id = "2bMQv28OAYroVbTWAXxZq"
+uri = "file://attached_assets/jalebi.png"
+type = "image"
+title = "Jalebi sweet product image"
+
+[[generated]]
+id = "OR-0_HBAfDTN_SP8uehBY"
+uri = "file://attached_assets/rasgulla.png"
+type = "image"
+title = "Rasgulla sweet product image"
