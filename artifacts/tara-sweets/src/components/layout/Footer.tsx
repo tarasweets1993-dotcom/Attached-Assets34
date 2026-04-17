@@ -33,8 +33,8 @@ export function Footer() {
         <div>
           <h4 className="font-serif text-xl font-semibold mb-4 text-primary">Visit Us</h4>
           <address className="text-background/80 not-italic space-y-2">
-            <p>123 Mithai Lane</p>
-            <p>Sweet District, City 400001</p>
+            <p>Nariwal Adda, Thriya Road</p>
+            <p>Bareilly, Uttar Pradesh</p>
             <p>Phone: +91 98765 43210</p>
             <p>Email: tarasweets1993@gmail.com</p>
           </address>

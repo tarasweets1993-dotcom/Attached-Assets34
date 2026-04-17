@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingBag, Menu, X } from "lucide-react";
+import { ShoppingBag, Menu, Lock } from "lucide-react";
 import { useState } from "react";
 import { useCart } from "@/lib/cart";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,15 @@ export function Navbar() {
                       {link.label}
                     </Link>
                   ))}
+                  <Link
+                    href="/admin/login"
+                    className="text-lg font-medium text-primary flex items-center gap-2"
+                    onClick={() => setIsOpen(false)}
+                    data-testid="link-mobile-admin"
+                  >
+                    <Lock className="h-4 w-4" />
+                    Admin Login
+                  </Link>
                 </div>
               </div>
             </SheetContent>
@@ -73,7 +82,13 @@ export function Navbar() {
           ))}
         </div>
 
-        <div className="flex items-center">
+        <div className="flex items-center gap-2">
+          <Link href="/admin/login" data-testid="link-admin-login">
+            <Button variant="outline" size="sm" className="hidden lg:flex items-center gap-1.5 border-primary/40 text-primary hover:bg-primary hover:text-primary-foreground">
+              <Lock className="h-3.5 w-3.5" />
+              Admin
+            </Button>
+          </Link>
           <Link href="/cart" data-testid="link-cart">
             <Button variant="ghost" size="icon" className="relative">
               <ShoppingBag className="h-5 w-5" />

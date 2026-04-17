@@ -93,9 +93,8 @@ export default function Contact() {
                 <div>
                   <h3 className="font-bold text-lg text-foreground mb-1">Our Store</h3>
                   <p className="text-muted-foreground leading-relaxed">
-                    123 Mithai Lane<br />
-                    Sweet District<br />
-                    City 400001
+                    Nariwal Adda, Thriya Road<br />
+                    Bareilly, Uttar Pradesh
                   </p>
                 </div>
               </div>
