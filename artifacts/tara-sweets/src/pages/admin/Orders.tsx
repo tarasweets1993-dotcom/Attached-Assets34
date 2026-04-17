@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "@/components/ui/badge";
+import { Package } from "lucide-react";
 import {
   Select,
   SelectContent,
@@ -40,8 +41,7 @@ export default function AdminOrders() {
   const handleStatusChange = (orderId: number, newStatus: string) => {
     updateStatusMutation.mutate(
       {
-        id: orderId, // using internal ID here since standard update mutation takes the internal ID based on your route parameters if defined
-        // actually looking at the hook, it's just updateOrderStatusBody
+        id: orderId,
         data: { status: newStatus }
       },
       {

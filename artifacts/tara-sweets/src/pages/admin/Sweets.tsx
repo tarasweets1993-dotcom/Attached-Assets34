@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useQueryClient } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, Image as ImageIcon, Check } from "lucide-react";
+import { Plus, Pencil, Trash2, Image as ImageIcon, Check, CakeSlice } from "lucide-react";
 import {
   Dialog,
   DialogContent,

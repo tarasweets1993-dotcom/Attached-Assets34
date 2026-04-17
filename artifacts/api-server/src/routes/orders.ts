@@ -32,93 +32,127 @@ function generateOrderId(): string {
 
 // POST /orders - place a new order
 router.post("/orders", async (req, res): Promise<void> => {
-  const body = PlaceOrderBody.safeParse(req.body);
-  if (!body.success) {
-    res.status(400).json({ error: body.error.message });
-    return;
-  }
+  try {
+    const body = PlaceOrderBody.safeParse(req.body);
+    if (!body.success) {
+      res.status(400).json({ error: body.error.message });
+      return;
+    }
 
-  const { customerName, customerPhone, customerAddress, items } = body.data;
+    const { customerName, customerPhone, customerAddress, items } = body.data;
 
-  const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  const orderId = generateOrderId();
+    if (!items || items.length === 0) {
+      res.status(400).json({ error: "Order must contain at least one item" });
+      return;
+    }
 
-  const [order] = await db
-    .insert(ordersTable)
-    .values({
+    const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const orderId = generateOrderId();
+
+    const [order] = await db
+      .insert(ordersTable)
+      .values({
+        orderId,
+        customerName,
+        customerPhone,
+        customerAddress,
+        items: JSON.stringify(items),
+        totalPrice,
+        status: "Pending",
+      })
+      .returning();
+
+    if (!order) {
+      res.status(500).json({ error: "Failed to create order" });
+      return;
+    }
+
+    // Fire and forget notifications
+    sendOrderConfirmationEmail({
       orderId,
       customerName,
       customerPhone,
       customerAddress,
-      items: JSON.stringify(items),
+      items,
       totalPrice,
-      status: "Pending",
-    })
-    .returning();
+    }).catch(() => {});
 
-  // Fire and forget notifications
-  sendOrderConfirmationEmail({
-    orderId,
-    customerName,
-    customerPhone,
-    customerAddress,
-    items,
-    totalPrice,
-  }).catch(() => {});
+    sendOrderSms(customerPhone, customerName, orderId, totalPrice).catch(() => {});
 
-  sendOrderSms(customerPhone, customerName, orderId, totalPrice).catch(() => {});
-
-  res.status(201).json(serializeRow(order));
+    res.status(201).json(serializeRow(order));
+  } catch (err) {
+    console.error("POST /orders error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
 });
 
 // GET /orders/:orderId - get order status (public)
 router.get("/orders/:orderId", async (req, res): Promise<void> => {
-  const raw = Array.isArray(req.params.orderId) ? req.params.orderId[0] : req.params.orderId;
-  const [order] = await db
-    .select()
-    .from(ordersTable)
-    .where(eq(ordersTable.orderId, raw));
-  if (!order) {
-    res.status(404).json({ error: "Order not found" });
-    return;
+  try {
+    const raw = Array.isArray(req.params.orderId) ? req.params.orderId[0] : req.params.orderId;
+    if (!raw) {
+      res.status(400).json({ error: "Order ID is required" });
+      return;
+    }
+    const [order] = await db
+      .select()
+      .from(ordersTable)
+      .where(eq(ordersTable.orderId, raw));
+    if (!order) {
+      res.status(404).json({ error: "Order not found" });
+      return;
+    }
+    res.json(serializeRow(order));
+  } catch (err) {
+    console.error("GET /orders/:orderId error:", err);
+    res.status(500).json({ error: "Internal server error" });
   }
-  res.json(serializeRow(order));
 });
 
 // GET /admin/orders - list all orders (admin)
 router.get("/admin/orders", requireAdmin, async (req, res): Promise<void> => {
-  const query = ListAdminOrdersQueryParams.safeParse(req.query);
-  const status = query.success ? query.data.status : undefined;
+  try {
+    const query = ListAdminOrdersQueryParams.safeParse(req.query);
+    const status = query.success ? query.data.status : undefined;
 
-  const orders = status
-    ? await db.select().from(ordersTable).where(eq(ordersTable.status, status)).orderBy(ordersTable.createdAt)
-    : await db.select().from(ordersTable).orderBy(ordersTable.createdAt);
+    const orders = status
+      ? await db.select().from(ordersTable).where(eq(ordersTable.status, status)).orderBy(ordersTable.createdAt)
+      : await db.select().from(ordersTable).orderBy(ordersTable.createdAt);
 
-  res.json(orders.map(serializeRow));
+    res.json(orders.map(serializeRow));
+  } catch (err) {
+    console.error("GET /admin/orders error:", err);
+    res.status(500).json({ error: "Internal server error" });
+  }
 });
 
 // PATCH /admin/orders/:id/status - update order status (admin)
 router.patch("/admin/orders/:id/status", requireAdmin, async (req, res): Promise<void> => {
-  const params = UpdateOrderStatusParams.safeParse(req.params);
-  if (!params.success) {
-    res.status(400).json({ error: params.error.message });
-    return;
+  try {
+    const params = UpdateOrderStatusParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json({ error: params.error.message });
+      return;
+    }
+    const body = UpdateOrderStatusBody.safeParse(req.body);
+    if (!body.success) {
+      res.status(400).json({ error: body.error.message });
+      return;
+    }
+    const [order] = await db
+      .update(ordersTable)
+      .set({ status: body.data.status })
+      .where(eq(ordersTable.id, params.data.id))
+      .returning();
+    if (!order) {
+      res.status(404).json({ error: "Order not found" });
+      return;
+    }
+    res.json(serializeRow(order));
+  } catch (err) {
+    console.error("PATCH /admin/orders/:id/status error:", err);
+    res.status(500).json({ error: "Internal server error" });
   }
-  const body = UpdateOrderStatusBody.safeParse(req.body);
-  if (!body.success) {
-    res.status(400).json({ error: body.error.message });
-    return;
-  }
-  const [order] = await db
-    .update(ordersTable)
-    .set({ status: body.data.status })
-    .where(eq(ordersTable.id, params.data.id))
-    .returning();
-  if (!order) {
-    res.status(404).json({ error: "Order not found" });
-    return;
-  }
-  res.json(serializeRow(order));
 });
 
 export default router;
