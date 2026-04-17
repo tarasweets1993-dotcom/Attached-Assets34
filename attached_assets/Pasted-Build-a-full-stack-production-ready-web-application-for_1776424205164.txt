@@ -1,0 +1,157 @@
+Build a full-stack production-ready web application for a local sweet shop called "Tara Sweets".
+
+========================
+TECH STACK
+
+- Frontend: React (modern UI, responsive)
+- Backend: Node.js with Express
+- Database: MongoDB (Mongoose)
+- Styling: Tailwind CSS
+- Authentication: JWT-based login system
+
+========================
+CORE FEATURES
+
+1. Customer Website:
+
+- Homepage with "Tara Sweets" branding, banner, and featured sweets
+- Menu page with sweets (image, name, price, add to cart)
+- Cart system (add/remove/update items)
+- Checkout page with:
+  - Name
+  - Phone number
+  - Address
+- Place Order button
+
+2. Order System:
+
+- Store orders in MongoDB
+- Each order contains:
+  - Unique Order ID
+  - Items
+  - Total price
+  - Customer details
+  - Status (Pending, Preparing, Delivered)
+  - Timestamp
+
+========================
+ADMIN AUTHENTICATION
+
+Create default admin account:
+Email: itsshabana.hamid@gmail.com
+Password: TARADMIN@786
+Role: admin
+
+- Hash password using bcrypt
+- Create login API (/api/admin/login)
+- Generate JWT token
+
+========================
+ADMIN PANEL
+
+Routes:
+
+- /admin/login → login page
+- /admin → dashboard (protected)
+
+Features:
+
+- View all orders
+- Update order status
+- Add sweets
+- Edit sweets
+- Delete sweets
+- View total orders & revenue
+
+========================
+BUSINESS EMAIL INTEGRATION
+
+Business Email: tarasweets1993@gmail.com
+
+Use Nodemailer with Gmail SMTP.
+
+Features:
+
+1. Send email to customer after order:
+   Subject: "Order Confirmed - Tara Sweets"
+
+2. Send copy of every order to:
+   tarasweets1993@gmail.com
+
+3. Contact Form:
+   
+   - Customer sends message
+   - Message goes to business email
+
+4. Auto-reply:
+   "Thank you for contacting Tara Sweets. We will get back to you soon."
+
+========================
+SMS INTEGRATION
+
+Use Twilio API:
+"Hi [Name], your order #[OrderID] is confirmed from Tara Sweets. Total: ₹[amount]."
+
+========================
+UI/UX
+
+- Mobile-first responsive design
+- Theme: cream, brown, gold (premium mithai shop look)
+- Attractive sweet images
+- Smooth animations
+
+========================
+EXTRA FEATURES
+
+- Search sweets
+- Filter sweets
+- Order success page
+- Error handling
+- Image upload (Cloudinary)
+
+========================
+ENVIRONMENT VARIABLES (.env)
+
+- MONGO_URI
+
+- JWT_SECRET
+
+- EMAIL_USER=tarasweets1993@gmail.com
+
+- EMAIL_PASS=your_app_password
+
+- TWILIO_SID
+
+- TWILIO_AUTH_TOKEN
+
+- TWILIO_PHONE_NUMBER
+
+========================
+FOLDER STRUCTURE
+
+- /client → React frontend
+- /server → backend
+
+========================
+IMPORTANT
+
+- Ensure admin login works with given credentials
+
+- Ensure /admin is protected
+
+- Ensure full flow works:
+  Order → Database → Email → SMS
+
+- Automatically fix errors
+
+- Write clean, commented code
+
+========================
+GOAL
+
+This should be a real business-ready website for "Tara Sweets" where:
+
+- Customers can order sweets online
+- Admin manages orders from dashboard
+- Customers receive SMS + email confirmation
+- Business email receives all orders
