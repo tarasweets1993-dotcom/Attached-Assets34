@@ -9,7 +9,7 @@ import {
 } from "@workspace/api-zod";
 import { requireAdmin } from "../lib/auth";
 import { sendOrderConfirmationEmail } from "../lib/email";
-import { sendOrderSms } from "../lib/sms";
+import { sendOrderSms, sendStatusUpdateSms } from "../lib/sms";
 
 const router: IRouter = Router();
 
@@ -150,6 +150,15 @@ router.patch("/admin/orders/:id/status", requireAdmin, async (req, res): Promise
       res.status(404).json({ error: "Order not found" });
       return;
     }
+
+    // Fire-and-forget SMS to customer on Preparing or Delivered
+    sendStatusUpdateSms(
+      order.customerPhone,
+      order.customerName,
+      order.orderId,
+      body.data.status
+    ).catch(() => {});
+
     res.json(serializeRow(order));
   } catch (err) {
     console.error("PATCH /admin/orders/:id/status error:", err);
