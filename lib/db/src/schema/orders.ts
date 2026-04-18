@@ -7,6 +7,7 @@ export const ordersTable = pgTable("orders", {
   orderId: text("order_id").notNull().unique(),
   customerName: text("customer_name").notNull(),
   customerPhone: text("customer_phone").notNull(),
+  customerEmail: text("customer_email"),
   customerAddress: text("customer_address").notNull(),
   items: text("items").notNull(), // JSON stringified OrderItem[]
   totalPrice: real("total_price").notNull(),

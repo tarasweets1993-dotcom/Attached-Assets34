@@ -140,6 +140,7 @@ export const DeleteSweetParams = zod.object({
 export const PlaceOrderBody = zod.object({
   customerName: zod.string(),
   customerPhone: zod.string(),
+  customerEmail: zod.string().email().optional(),
   customerAddress: zod.string(),
   items: zod.array(
     zod.object({

@@ -39,7 +39,7 @@ router.post("/orders", async (req, res): Promise<void> => {
       return;
     }
 
-    const { customerName, customerPhone, customerAddress, items } = body.data;
+    const { customerName, customerPhone, customerEmail, customerAddress, items } = body.data;
 
     if (!items || items.length === 0) {
       res.status(400).json({ error: "Order must contain at least one item" });
@@ -55,6 +55,7 @@ router.post("/orders", async (req, res): Promise<void> => {
         orderId,
         customerName,
         customerPhone,
+        customerEmail: customerEmail ?? null,
         customerAddress,
         items: JSON.stringify(items),
         totalPrice,
@@ -72,6 +73,7 @@ router.post("/orders", async (req, res): Promise<void> => {
       orderId,
       customerName,
       customerPhone,
+      customerEmail,
       customerAddress,
       items,
       totalPrice,
