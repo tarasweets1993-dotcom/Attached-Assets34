@@ -4,8 +4,14 @@ import { Button } from "@/components/ui/button";
 import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
+const FREE_DELIVERY_THRESHOLD = 599;
+const DELIVERY_CHARGE = 10;
+
 export default function Cart() {
   const { items, updateQuantity, removeItem, totalPrice, totalItems } = useCart();
+  const deliveryCharge = totalPrice >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
+  const grandTotal = totalPrice + deliveryCharge;
+  const amountToFreeDelivery = FREE_DELIVERY_THRESHOLD - totalPrice;
 
   if (items.length === 0) {
     return (
@@ -102,6 +108,17 @@ export default function Cart() {
           <div className="bg-card border border-border rounded-xl shadow-sm p-6 sticky top-28">
             <h2 className="font-serif text-2xl font-bold mb-6">Order Summary</h2>
             
+            {amountToFreeDelivery > 0 && (
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-xs text-amber-800 font-medium text-center">
+                Add ₹{amountToFreeDelivery} more for free delivery!
+              </div>
+            )}
+            {amountToFreeDelivery <= 0 && (
+              <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-4 text-xs text-green-800 font-medium text-center">
+                You qualify for free delivery!
+              </div>
+            )}
+
             <div className="space-y-4 mb-6">
               <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>
@@ -109,12 +126,16 @@ export default function Cart() {
               </div>
               <div className="flex justify-between text-muted-foreground">
                 <span>Delivery</span>
-                <span>Free</span>
+                {deliveryCharge === 0 ? (
+                  <span className="text-green-600 font-semibold">FREE</span>
+                ) : (
+                  <span>₹{deliveryCharge}</span>
+                )}
               </div>
               <Separator className="my-2" />
               <div className="flex justify-between font-bold text-xl text-foreground">
                 <span>Total</span>
-                <span data-testid="text-cart-total">₹{totalPrice}</span>
+                <span data-testid="text-cart-total">₹{grandTotal}</span>
               </div>
             </div>
             

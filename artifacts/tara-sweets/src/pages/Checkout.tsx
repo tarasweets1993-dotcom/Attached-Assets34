@@ -11,10 +11,16 @@ import { ArrowLeft, CheckCircle2, MapPin, Mail } from "lucide-react";
 import { Link } from "wouter";
 import { Separator } from "@/components/ui/separator";
 
+const FREE_DELIVERY_THRESHOLD = 599;
+const DELIVERY_CHARGE = 10;
+
 export default function Checkout() {
   const [, setLocation] = useLocation();
   const { items, totalPrice, totalItems, clearCart } = useCart();
   const { toast } = useToast();
+  const deliveryCharge = totalPrice >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
+  const grandTotal = totalPrice + deliveryCharge;
+  const amountToFreeDelivery = FREE_DELIVERY_THRESHOLD - totalPrice;
   
   const [formData, setFormData] = useState({
     customerName: "",
@@ -186,8 +192,19 @@ export default function Checkout() {
           <div className="lg:col-span-5">
             <div className="bg-card border border-border rounded-xl shadow-sm p-6 sticky top-28">
               <h2 className="font-serif text-2xl font-bold mb-6">Order Summary</h2>
+
+              {amountToFreeDelivery > 0 && (
+                <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 mb-4 text-xs text-amber-800 font-medium text-center">
+                  Add ₹{amountToFreeDelivery} more for free delivery!
+                </div>
+              )}
+              {amountToFreeDelivery <= 0 && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-3 mb-4 text-xs text-green-800 font-medium text-center">
+                  You qualify for free delivery!
+                </div>
+              )}
               
-              <div className="space-y-4 mb-6 max-h-[40vh] overflow-y-auto pr-2">
+              <div className="space-y-4 mb-6 max-h-[35vh] overflow-y-auto pr-2">
                 {items.map((item) => (
                   <div key={item.sweetId} className="flex justify-between items-center text-sm">
                     <div className="flex flex-col">
@@ -205,17 +222,21 @@ export default function Checkout() {
               
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between text-muted-foreground text-sm">
-                  <span>Items ({totalItems})</span>
+                  <span>Subtotal ({totalItems} items)</span>
                   <span>₹{totalPrice}</span>
                 </div>
-                <div className="flex justify-between text-muted-foreground text-sm">
-                  <span>Delivery</span>
-                  <span>Free</span>
+                <div className="flex justify-between text-sm">
+                  <span className="text-muted-foreground">Delivery</span>
+                  {deliveryCharge === 0 ? (
+                    <span className="text-green-600 font-semibold">FREE</span>
+                  ) : (
+                    <span className="text-muted-foreground">₹{deliveryCharge}</span>
+                  )}
                 </div>
                 <Separator className="my-2" />
                 <div className="flex justify-between font-bold text-xl text-foreground">
                   <span>Total to pay</span>
-                  <span className="text-primary" data-testid="text-checkout-total">₹{totalPrice}</span>
+                  <span className="text-primary" data-testid="text-checkout-total">₹{grandTotal}</span>
                 </div>
               </div>
               

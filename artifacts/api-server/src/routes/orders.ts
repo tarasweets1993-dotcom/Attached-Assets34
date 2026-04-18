@@ -46,7 +46,11 @@ router.post("/orders", async (req, res): Promise<void> => {
       return;
     }
 
-    const totalPrice = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const FREE_DELIVERY_THRESHOLD = 599;
+    const DELIVERY_CHARGE = 10;
+    const itemsTotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+    const deliveryCharge = itemsTotal >= FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
+    const totalPrice = itemsTotal + deliveryCharge;
     const orderId = generateOrderId();
 
     const [order] = await db
@@ -77,6 +81,7 @@ router.post("/orders", async (req, res): Promise<void> => {
       customerAddress,
       items,
       totalPrice,
+      deliveryCharge,
     }).catch(() => {});
 
     sendOrderSms(customerPhone, customerName, orderId, totalPrice).catch(() => {});

@@ -19,6 +19,7 @@ export interface OrderEmailData {
   customerAddress: string;
   items: Array<{ sweetName: string; quantity: number; price: number }>;
   totalPrice: number;
+  deliveryCharge?: number;
 }
 
 function buildAdminOrderHtml(data: OrderEmailData): string {
@@ -58,6 +59,15 @@ function buildAdminOrderHtml(data: OrderEmailData): string {
           </thead>
           <tbody>${itemRows}</tbody>
           <tfoot>
+            ${(data.deliveryCharge !== undefined) ? `
+            <tr>
+              <td colspan="2" style="padding:8px 12px;color:#5a3a1a;font-size:13px;">Subtotal</td>
+              <td style="padding:8px 12px;color:#5a3a1a;text-align:right;font-size:13px;">&#8377;${(data.totalPrice - (data.deliveryCharge ?? 0)).toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding:8px 12px;color:#5a3a1a;font-size:13px;">Delivery</td>
+              <td style="padding:8px 12px;text-align:right;font-size:13px;color:${data.deliveryCharge === 0 ? '#16a34a' : '#5a3a1a'};">${data.deliveryCharge === 0 ? 'FREE' : '&#8377;' + data.deliveryCharge.toFixed(2)}</td>
+            </tr>` : ''}
             <tr>
               <td colspan="2" style="padding:12px;font-weight:bold;color:#8b4513;">Total</td>
               <td style="padding:12px;font-weight:bold;color:#8b4513;text-align:right;">&#8377;${data.totalPrice.toFixed(2)}</td>
@@ -110,6 +120,15 @@ function buildCustomerOrderHtml(data: OrderEmailData): string {
           </thead>
           <tbody>${itemRows}</tbody>
           <tfoot>
+            ${(data.deliveryCharge !== undefined) ? `
+            <tr>
+              <td colspan="2" style="padding:8px 12px;color:#5a3a1a;font-size:13px;">Subtotal</td>
+              <td style="padding:8px 12px;color:#5a3a1a;text-align:right;font-size:13px;">&#8377;${(data.totalPrice - (data.deliveryCharge ?? 0)).toFixed(2)}</td>
+            </tr>
+            <tr>
+              <td colspan="2" style="padding:8px 12px;color:#5a3a1a;font-size:13px;">Delivery</td>
+              <td style="padding:8px 12px;text-align:right;font-size:13px;color:${data.deliveryCharge === 0 ? '#16a34a' : '#5a3a1a'};">${data.deliveryCharge === 0 ? 'FREE' : '&#8377;' + data.deliveryCharge.toFixed(2)}</td>
+            </tr>` : ''}
             <tr>
               <td colspan="2" style="padding:12px;font-weight:bold;color:#8b4513;">Total</td>
               <td style="padding:12px;font-weight:bold;color:#8b4513;text-align:right;">&#8377;${data.totalPrice.toFixed(2)}</td>
